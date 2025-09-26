@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
+<title>Indian Heritage AR Gallery - Gallery</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{ --saffron:#FF9933; --green:#138808; --navy:#000080; }
+  body{
+    margin:0;
+    font-family:"Space Grotesk",system-ui;
+    background:linear-gradient(270deg,#FF9933,#138808,#000080,#FF1493,#FFD700);
+    background-size:1000% 1000%;
+    animation: gradientShift 20s ease infinite;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  @keyframes gradientShift{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+  }
+
+  /* carousel basics */
+  .carousel-wrapper{overflow:hidden;width:100%;max-width:42rem;position:relative;margin:0 auto;}
+  .carousel-track{display:flex;transition:transform 0.4s ease;}
+  .slide{min-width:100%;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem;}
+
+  /* card styling (reduced height on mobile) */
+  .card{background:white;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,0.18);overflow:hidden;width:100%;max-width:22rem;display:flex;flex-direction:column;position:relative;}
+  .img-wrap{position:relative;width:100%;height:180px;overflow:hidden;background:#000;} /* container controls visible area */
+  .card img{
+    width:100%;
+    height:100%;
+    object-fit:cover; /* best-looking, fills area — may crop edges slightly */
+    display:block;
+    transform-origin:center;
+  }
+
+  /* If you never want cropping, replace object-fit:cover with object-fit:contain and background:#000; 
+     I'll note that below in the comments inside the HTML. */
+
+  /* title overlay for better readability on varied images */
+  .title-overlay{
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:0;
+    padding:0.6rem 0.75rem;
+    background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 60%, rgba(0,0,0,0.6) 100%);
+    color:white;
+    font-weight:700;
+    font-size:1rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+  }
+
+  .card .meta{padding:0.75rem;text-align:center;}
+  .card h2{font-size:1.05rem;font-weight:700;color:var(--navy);margin:0;}
+  .nav-btn{background:#f1f5f9;border:none;padding:0.6rem 1.2rem;border-radius:12px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.15);}
+  .nav-btn:active{transform:scale(0.97);}
+  .dot{width:12px;height:12px;border-radius:50%;background:#cbd5e1;transition:background 0.3s,transform 0.3s;border:0;}
+  .dot.active{background:var(--navy);transform:scale(1.2);}
+
+  /* Slightly smaller card image on small devices */
+  @media (max-width:640px){
+    .img-wrap{height:150px;}
+    .card{max-width:20.5rem;}
+    .card h2{font-size:1rem;}
+  }
+
+  /* very small phones */
+  @media (max-width:380px){
+    .img-wrap{height:130px;}
+  }
+
+  /* accessible focus styles */
+  .nav-btn:focus, .dot:focus { outline:3px solid rgba(0,0,0,0.12); outline-offset:3px; }
+</style>
+</head>
+<body>
+<header class="flex items-center justify-between px-6 py-4 bg-white/80 backdrop-blur-sm border-b-4 border-[var(--navy)]">
+  <div class="flex items-center gap-3">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1PjCLrlENmpKryNpEM1jW3RQ2MolSKtUV0Q&s" class="h-10 w-10" alt="logo">
+    <h1 class="text-[var(--navy)] font-extrabold text-lg sm:text-xl">Indian Heritage AR Gallery</h1>
+  </div>
+  <nav class="hidden sm:flex gap-4 text-[var(--navy)] font-semibold">
+    <a href="home.html" class="hover:underline">Home</a>
+    <a href="gallery.html" class="hover:underline">Gallery</a>
+    <a href="about.html" class="hover:underline">About</a>
+  </nav>
+</header>
+
+<main class="flex-1 flex flex-col items-center justify-center p-4">
+  <div class="carousel-wrapper" aria-roledescription="carousel" aria-label="Monuments carousel">
+    <div class="carousel-track" id="track" role="list"></div>
+  </div>
+
+  <div class="flex gap-4 mt-6">
+    <button class="nav-btn" id="prevBtn" aria-label="Previous item">← Previous</button>
+    <button class="nav-btn" id="nextBtn" aria-label="Next item">Next →</button>
+  </div>
+
+  <div class="flex gap-2 mt-4" id="dots" role="tablist" aria-label="Carousel pagination"></div>
+</main>
+
+<footer class="text-center py-4 text-[var(--navy)] text-sm font-semibold bg-white/70">
+  © 2025 Indian Heritage AR Gallery
+</footer>
+
+<script>
+/* Data — each card has its own title and link */
+const monuments=[
+ {title:"Rosetta Stone (Egypt)",img:"https://historicaleve.com/wp-content/uploads/2018/08/Rosetta-stone-Discovery1.png",link:"https://go.echo3d.co/Xyhx"},
+ {title:"Taj Mahal, Agra (India)",img:"https://upload.wikimedia.org/wikipedia/commons/d/da/Taj-Mahal.jpg",link:"https://go.echo3d.co/cUQU"},
+ {title:"Stone Chariot — Hampi (India)",img:"https://karnatakatourism.org/wp-content/uploads/2020/06/Stone-Chariot-Hampi-Heritage.jpg",link:"https://go.echo3d.co/QXie"},
+ {title:"India Gate, New Delhi (India)",img:"https://upload.wikimedia.org/wikipedia/commons/9/99/India_Gate_on_the_evening_of_77th_Independence_day.jpg",link:"https://go.echo3d.co/yxcM"},
+ {title:"Ellora Caves, Maharashtra (India)",img:"https://lp-cms-production.imgix.net/2019-06/GettyImages-470586360_super.jpg",link:"https://go.echo3d.co/NN6m"}
+];
+
+const track=document.getElementById("track");
+const dotsContainer=document.getElementById("dots");
+let current=0;
+let autoPlay;
+
+/* Build slides programmatically with overlayed title to ensure names show */
+monuments.forEach((m,idx)=>{
+  const slide=document.createElement("div");
+  slide.className="slide";
+  slide.setAttribute("role","listitem");
+
+  slide.innerHTML = `
+    <article class="card" tabindex="0" aria-label="${m.title}">
+      <div class="img-wrap">
+        <img src="${m.img}" alt="${m.title}" loading="lazy" decoding="async" />
+        <div class="title-overlay">${m.title}</div>
+      </div>
+      <div class="meta">
+        <h2>${m.title}</h2>
+      </div>
+    </article>
+  `;
+
+  // open AR link on click or Enter
+  slide.addEventListener("click",()=> window.open(m.link,"_blank"));
+  slide.addEventListener("keydown", (e)=> { if(e.key === "Enter") window.open(m.link,"_blank"); });
+
+  track.appendChild(slide);
+
+  const dot=document.createElement("button");
+  dot.className="dot";
+  dot.setAttribute("aria-label","Go to "+m.title);
+  dot.setAttribute("role","tab");
+  dot.addEventListener("click",()=>{ goTo(idx); resetAutoPlay(); });
+  dotsContainer.appendChild(dot);
+});
+
+/* update transforms and active dot */
+function update(){
+  track.style.transform = `translateX(-${current*100}%)`;
+  Array.from(dotsContainer.children).forEach((dot,i)=>{
+    dot.classList.toggle("active", i===current);
+    dot.setAttribute("aria-selected", i===current ? "true" : "false");
+  });
+}
+
+/* navigation */
+function next(){ current = (current+1) % monuments.length; update(); }
+function prev(){ current = (current-1 + monuments.length) % monuments.length; update(); }
+function goTo(idx){ current = idx; update(); }
+
+document.getElementById("nextBtn").addEventListener("click", ()=>{ next(); resetAutoPlay(); });
+document.getElementById("prevBtn").addEventListener("click", ()=>{ prev(); resetAutoPlay(); });
+
+/* swipe support */
+let startX=0;
+track.addEventListener("touchstart", e => { startX = e.touches[0].clientX; });
+track.addEventListener("touchend", e => {
+  let dx = e.changedTouches[0].clientX - startX;
+  if(dx < -50) next();
+  if(dx > 50) prev();
+  resetAutoPlay();
+});
+
+/* autoplay */
+function startAutoPlay(){ autoPlay = setInterval(next, 5000); }
+function resetAutoPlay(){ clearInterval(autoPlay); startAutoPlay(); }
+
+update();
+startAutoPlay();
+</script>
+</body>
+</html>

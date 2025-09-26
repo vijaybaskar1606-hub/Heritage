@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Indian Heritage AR Gallery - About</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{ --saffron:#FF9933; --green:#138808; --navy:#000080; }
+  body{
+    margin:0;
+    font-family:"Space Grotesk",system-ui;
+    background:linear-gradient(to bottom,var(--saffron) 0%,white 50%,var(--green) 100%);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+</style>
+</head>
+<body>
+<header class="flex items-center justify-between px-6 py-4 bg-white/80 backdrop-blur-sm border-b-4 border-[var(--navy)]">
+  <div class="flex items-center gap-3">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1PjCLrlENmpKryNpEM1jW3RQ2MolSKtUV0Q&s" class="h-10 w-10">
+    <h1 class="text-[var(--navy)] font-extrabold text-lg sm:text-xl">Indian Heritage AR Gallery</h1>
+  </div>
+  <nav class="hidden sm:flex gap-4 text-[var(--navy)] font-semibold">
+    <a href="home.html" class="hover:underline">Home</a>
+    <a href="gallery.html" class="hover:underline">Gallery</a>
+    <a href="about.html" class="hover:underline">About</a>
+  </nav>
+</header>
+
+<main class="flex-1 flex items-center justify-center p-6 text-center">
+  <div class="max-w-3xl">
+    <h2 class="text-3xl font-bold text-[var(--navy)] mb-4">About This Project</h2>
+    <p class="text-lg text-slate-700 mb-6">
+      The Indian Heritage AR Gallery showcases selected monuments with AR links so users can view 3D/AR experiences. This site is a demo UI with swipeable cards, AR links, and smooth mobile-friendly navigation.
+    </p>
+    <div class="flex justify-center gap-4">
+      <a href="home.html" class="px-6 py-3 rounded-2xl bg-[var(--navy)] text-white font-bold">Back to Home</a>
+      <a href="gallery.html" class="px-6 py-3 rounded-2xl border border-[var(--navy)] text-[var(--navy)] bg-white/90">Open Gallery</a>
+    </div>
+  </div>
+</main>
+
+<footer class="text-center py-4 text-[var(--navy)] text-sm font-semibold bg-white/70">
+  © 2025 Indian Heritage AR Gallery
+</footer>
+</body>
+</html>
